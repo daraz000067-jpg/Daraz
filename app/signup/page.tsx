@@ -1,0 +1,10 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+export default function SignupPage() {
+ const [name,setName]=useState("");const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const supabase=createClient();const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;setMessage(data.session?"অ্যাকাউন্ট তৈরি হয়েছে!":"অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো কনফার্মেশন লিংকে ক্লিক করুন।");}catch(err){setMessage(err instanceof Error?err.message:"অ্যাকাউন্ট তৈরি করা যায়নি।");}finally{setBusy(false);}}
+ return <main className="authPage"><Link href="/" className="brand"><span className="brandMark">D</span><span>Daraz<span className="brandRed">dd</span><small>SHOP SMART. LIVE BETTER.</small></span></Link><section className="authCard"><span className="eyebrow redEyebrow">JOIN DARAZDD</span><h1>নতুন অ্যাকাউন্ট খুলুন</h1><p>কেনাকাটা শুরু করতে কয়েকটি তথ্য দিন।</p><form onSubmit={submit}><label>আপনার নাম<input required value={name} onChange={e=>setName(e.target.value)} placeholder="পূর্ণ নাম"/></label><label>ইমেইল অ্যাড্রেস<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label><label>পাসওয়ার্ড<input type="password" minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="কমপক্ষে ৬ অক্ষর"/></label><button disabled={busy}>{busy?"অপেক্ষা করুন...":"অ্যাকাউন্ট তৈরি করুন →"}</button>{message&&<div className="formMessage">{message}</div>}</form><div className="authFoot">আগে থেকেই অ্যাকাউন্ট আছে? <Link href="/login">লগইন করুন</Link></div></section><Link href="/" className="backHome">← হোমপেজে ফিরে যান</Link></main>;
+}
